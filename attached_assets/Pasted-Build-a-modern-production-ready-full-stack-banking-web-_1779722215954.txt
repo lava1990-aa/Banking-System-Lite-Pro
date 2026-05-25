@@ -1,0 +1,172 @@
+Build a modern, production-ready full-stack banking web application called **Nova Safety** using React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Supabase, and secure backend logic with Supabase Edge Functions.
+
+The application should have a premium fintech UI similar to modern digital banks like Revolut, Monzo, and Chime, with smooth animations, responsive layouts, dark/light mode, and a clean dashboard experience.
+
+Core Requirements:
+
+Authentication & Security:
+
+* Implement secure authentication using Supabase Auth
+* Support:
+
+  * Email/password signup and login
+  * Google OAuth login
+  * Forgot/reset password
+  * Session persistence
+  * Protected routes
+* Add role-based access:
+
+  * Customer
+  * Admin
+* Add biometric-ready UI placeholders for future mobile support
+* Include:
+
+  * 2FA UI flow
+  * Device/session management
+  * Login alerts
+* Use Row Level Security (RLS) properly
+
+Database Structure:
+Create Supabase tables for:
+
+* users
+* bank_accounts
+* transactions
+* cards
+* beneficiaries
+* loans
+* notifications
+* support_tickets
+* savings_goals
+
+Each table should include:
+
+* UUID primary keys
+* timestamps
+* proper foreign key relationships
+* realistic banking fields
+
+Dashboard Features:
+Create a modern banking dashboard with:
+
+* Total balance cards
+* Monthly spending analytics
+* Recent transactions
+* Income vs expenses charts
+* Quick transfer section
+* Savings goal progress
+* Notification center
+* Virtual card preview
+* Financial insights AI widget placeholder
+
+Transfers & Payments:
+Implement:
+
+* Internal bank transfers
+* Beneficiary management
+* Scheduled transfers
+* Transaction receipts
+* Transaction status tracking
+* Transfer confirmation modal
+* PIN confirmation UI
+
+Cards:
+Build virtual banking card management:
+
+* Display card UI
+* Freeze/unfreeze card
+* Set spending limits
+* Show CVV securely
+* Card transaction history
+* Request new virtual card
+
+Admin Panel:
+Create admin dashboard with:
+
+* User management
+* Transaction monitoring
+* Fraud alert monitoring
+* Support ticket management
+* Analytics overview
+* Account verification controls
+
+AI Features:
+Create AI-powered finance assistant UI placeholders:
+
+* Spending analysis
+* Budget recommendations
+* Fraud detection alerts
+* AI chatbot assistant
+* Predictive finance insights
+
+UI/UX:
+
+* Use glassmorphism + modern fintech design
+* Add animated gradients
+* Smooth page transitions
+* Responsive mobile-first design
+* Skeleton loaders
+* Empty states
+* Toast notifications
+* Interactive charts
+* Beautiful onboarding screens
+
+Technical Requirements:
+
+* Use React hooks
+* Use TanStack Query
+* Use Zustand for state management
+* Use React Router
+* Use Supabase Edge Functions for secure financial operations
+* Organize folders professionally
+* Add reusable components
+* Use TypeScript everywhere
+* Add environment variable setup
+* Add proper error handling
+* Add loading states
+
+Pages:
+
+* Landing page
+* Login/Register
+* Dashboard
+* Transactions
+* Cards
+* Payments
+* Savings
+* Loans
+* Settings
+* Support
+* Admin pages
+
+Extra Features:
+
+* Dark/light mode toggle
+* Real-time notifications
+* PDF transaction receipt generation
+* QR payment placeholder
+* Cryptocurrency wallet placeholder
+* Budget planner
+* Multi-currency wallet UI
+* KYC verification flow
+* Referral system placeholder
+
+Branding:
+
+* Use the brand name “Nova Safety” consistently across the UI
+* Create a futuristic fintech identity
+* Use a premium blue, black, silver, and white color palette
+* Design a sleek fintech logo placeholder with “NS” initials
+* Add a professional hero section with trust-focused messaging
+
+Generate:
+
+* Complete frontend UI
+* Supabase schema
+* Edge functions structure
+* Reusable components
+* Modern folder structure
+* Dummy seed data
+* Production-ready architecture
+
+The final app should feel like a real fintech startup product with enterprise-grade UI, scalable architecture, and strong digital banking branding.

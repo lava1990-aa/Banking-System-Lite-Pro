@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Nova Safety"
+version = "1.0.0"
+id = "artifacts/nova-safety"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20611
+
+[services.development]
+run = "pnpm --filter @workspace/nova-safety run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nova-safety", "run", "build" ]
+publicDir = "artifacts/nova-safety/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20611"
+BASE_PATH = "/"

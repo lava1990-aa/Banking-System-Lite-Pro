@@ -3,20 +3,42 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Nova Safety Banking API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: accounts
+    description: Bank account operations
+  - name: transactions
+    description: Transaction operations
+  - name: cards
+    description: Card management
+  - name: beneficiaries
+    description: Beneficiary management
+  - name: savings
+    description: Savings goals
+  - name: loans
+    description: Loan management
+  - name: notifications
+    description: Notifications
+  - name: support
+    description: Support tickets
+  - name: dashboard
+    description: Dashboard summaries
+  - name: admin
+    description: Admin operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +46,1195 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /auth/profile:
+    patch:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ACCOUNTS
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List user bank accounts
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BankAccount"
+    post:
+      operationId: createAccount
+      tags: [accounts]
+      summary: Create a new bank account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+      responses:
+        "201":
+          description: Created account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankAccount"
+
+  /accounts/{id}:
+    get:
+      operationId: getAccount
+      tags: [accounts]
+      summary: Get a specific account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Account details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankAccount"
+
+  # TRANSACTIONS
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List transactions with optional filters
+      parameters:
+        - name: accountId
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create a new transaction (transfer)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get a specific transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Transaction details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}/status:
+    patch:
+      operationId: updateTransactionStatus
+      tags: [transactions]
+      summary: Update transaction status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionStatusUpdate"
+      responses:
+        "200":
+          description: Updated transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  # DASHBOARD SUMMARY (wow endpoints)
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard overview — balances, spending, income
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/spending-analytics:
+    get:
+      operationId: getSpendingAnalytics
+      tags: [dashboard]
+      summary: Get monthly spending analytics grouped by category
+      parameters:
+        - name: months
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Spending analytics data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SpendingAnalytics"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent transactions and events feed
+      responses:
+        "200":
+          description: Recent activity list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  # CARDS
+  /cards:
+    get:
+      operationId: listCards
+      tags: [cards]
+      summary: List user cards
+      responses:
+        "200":
+          description: List of cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Card"
+    post:
+      operationId: createCard
+      tags: [cards]
+      summary: Request a new virtual card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardInput"
+      responses:
+        "201":
+          description: Created card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+
+  /cards/{id}:
+    get:
+      operationId: getCard
+      tags: [cards]
+      summary: Get card details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Card details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+    patch:
+      operationId: updateCard
+      tags: [cards]
+      summary: Update card settings (freeze, spending limit)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardUpdate"
+      responses:
+        "200":
+          description: Updated card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+
+  # BENEFICIARIES
+  /beneficiaries:
+    get:
+      operationId: listBeneficiaries
+      tags: [beneficiaries]
+      summary: List saved beneficiaries
+      responses:
+        "200":
+          description: List of beneficiaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Beneficiary"
+    post:
+      operationId: createBeneficiary
+      tags: [beneficiaries]
+      summary: Add a new beneficiary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BeneficiaryInput"
+      responses:
+        "201":
+          description: Created beneficiary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Beneficiary"
+
+  /beneficiaries/{id}:
+    delete:
+      operationId: deleteBeneficiary
+      tags: [beneficiaries]
+      summary: Remove a beneficiary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  # SAVINGS
+  /savings:
+    get:
+      operationId: listSavingsGoals
+      tags: [savings]
+      summary: List savings goals
+      responses:
+        "200":
+          description: List of savings goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavingsGoal"
+    post:
+      operationId: createSavingsGoal
+      tags: [savings]
+      summary: Create a savings goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavingsGoalInput"
+      responses:
+        "201":
+          description: Created savings goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavingsGoal"
+
+  /savings/{id}:
+    patch:
+      operationId: updateSavingsGoal
+      tags: [savings]
+      summary: Update savings goal progress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavingsGoalUpdate"
+      responses:
+        "200":
+          description: Updated savings goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavingsGoal"
+    delete:
+      operationId: deleteSavingsGoal
+      tags: [savings]
+      summary: Delete a savings goal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  # LOANS
+  /loans:
+    get:
+      operationId: listLoans
+      tags: [loans]
+      summary: List user loans
+      responses:
+        "200":
+          description: List of loans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Loan"
+    post:
+      operationId: applyForLoan
+      tags: [loans]
+      summary: Apply for a loan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanInput"
+      responses:
+        "201":
+          description: Loan application submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+
+  /loans/{id}:
+    get:
+      operationId: getLoan
+      tags: [loans]
+      summary: Get loan details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Loan details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Loan"
+
+  # NOTIFICATIONS
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List user notifications
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated notification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: All marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # SUPPORT
+  /support/tickets:
+    get:
+      operationId: listSupportTickets
+      tags: [support]
+      summary: List support tickets
+      responses:
+        "200":
+          description: List of tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SupportTicket"
+    post:
+      operationId: createSupportTicket
+      tags: [support]
+      summary: Submit a support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportTicketInput"
+      responses:
+        "201":
+          description: Created ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+
+  /support/tickets/{id}:
+    get:
+      operationId: getSupportTicket
+      tags: [support]
+      summary: Get support ticket details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ticket details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+    patch:
+      operationId: updateSupportTicket
+      tags: [support]
+      summary: Update support ticket status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportTicketUpdate"
+      responses:
+        "200":
+          description: Updated ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportTicket"
+
+  # ADMIN
+  /admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      summary: Admin — list all users
+      responses:
+        "200":
+          description: All users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /admin/users/{id}/verify:
+    patch:
+      operationId: adminVerifyUser
+      tags: [admin]
+      summary: Admin — verify user KYC
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyUserInput"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Admin — platform-wide stats
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    SuccessResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+
+    User:
+      type: object
+      required: [id, email, role, createdAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [customer, admin]
+        kycStatus:
+          type: string
+          enum: [pending, verified, rejected]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    ProfileUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        avatarUrl:
+          type: string
+
+    BankAccount:
+      type: object
+      required: [id, userId, accountNumber, accountType, currency, balance, status, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        accountNumber:
+          type: string
+        accountType:
+          type: string
+          enum: [checking, savings, business]
+        currency:
+          type: string
+        balance:
+          type: number
+        availableBalance:
+          type: number
+        status:
+          type: string
+          enum: [active, frozen, closed]
+        iban:
+          type: ["string", "null"]
+        swift:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AccountInput:
+      type: object
+      required: [accountType, currency]
+      properties:
+        accountType:
+          type: string
+          enum: [checking, savings, business]
+        currency:
+          type: string
+
+    Transaction:
+      type: object
+      required: [id, userId, amount, currency, type, status, description, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        fromAccountId:
+          type: ["string", "null"]
+        toAccountId:
+          type: ["string", "null"]
+        amount:
+          type: number
+        currency:
+          type: string
+        type:
+          type: string
+          enum: [transfer, payment, deposit, withdrawal, fee]
+        status:
+          type: string
+          enum: [pending, completed, failed, cancelled]
+        description:
+          type: string
+        category:
+          type: ["string", "null"]
+        reference:
+          type: ["string", "null"]
+        recipientName:
+          type: ["string", "null"]
+        recipientAccount:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        scheduledAt:
+          type: ["string", "null"]
+
+    TransactionInput:
+      type: object
+      required: [fromAccountId, amount, currency, description]
+      properties:
+        fromAccountId:
+          type: string
+        toAccountId:
+          type: ["string", "null"]
+        beneficiaryId:
+          type: ["string", "null"]
+        amount:
+          type: number
+        currency:
+          type: string
+        description:
+          type: string
+        category:
+          type: ["string", "null"]
+        scheduledAt:
+          type: ["string", "null"]
+        recipientName:
+          type: ["string", "null"]
+        recipientAccount:
+          type: ["string", "null"]
+
+    TransactionStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, completed, failed, cancelled]
+
+    DashboardSummary:
+      type: object
+      required: [totalBalance, monthlyIncome, monthlyExpenses, totalAccounts, pendingTransactions]
+      properties:
+        totalBalance:
+          type: number
+        monthlyIncome:
+          type: number
+        monthlyExpenses:
+          type: number
+        totalAccounts:
+          type: integer
+        pendingTransactions:
+          type: integer
+        savingsRate:
+          type: number
+        currency:
+          type: string
+
+    SpendingAnalytics:
+      type: object
+      required: [month, income, expenses, categories]
+      properties:
+        month:
+          type: string
+        income:
+          type: number
+        expenses:
+          type: number
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryBreakdown"
+
+    CategoryBreakdown:
+      type: object
+      required: [category, amount, count]
+      properties:
+        category:
+          type: string
+        amount:
+          type: number
+        count:
+          type: integer
+
+    Card:
+      type: object
+      required: [id, userId, accountId, cardNumber, cardType, status, expiryDate, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        accountId:
+          type: string
+        cardNumber:
+          type: string
+        cardType:
+          type: string
+          enum: [virtual, physical]
+        status:
+          type: string
+          enum: [active, frozen, cancelled, expired]
+        cardholderName:
+          type: ["string", "null"]
+        expiryDate:
+          type: string
+        cvv:
+          type: ["string", "null"]
+        spendingLimit:
+          type: ["number", "null"]
+        spendingLimitPeriod:
+          type: ["string", "null"]
+          enum: [daily, weekly, monthly, null]
+        color:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CardInput:
+      type: object
+      required: [accountId, cardType]
+      properties:
+        accountId:
+          type: string
+        cardType:
+          type: string
+          enum: [virtual, physical]
+        cardholderName:
+          type: string
+        color:
+          type: string
+
+    CardUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, frozen, cancelled]
+        spendingLimit:
+          type: ["number", "null"]
+        spendingLimitPeriod:
+          type: ["string", "null"]
+
+    Beneficiary:
+      type: object
+      required: [id, userId, name, accountNumber, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+        accountNumber:
+          type: string
+        bankName:
+          type: ["string", "null"]
+        iban:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        currency:
+          type: string
+        createdAt:
+          type: string
+
+    BeneficiaryInput:
+      type: object
+      required: [name, accountNumber, currency]
+      properties:
+        name:
+          type: string
+        accountNumber:
+          type: string
+        bankName:
+          type: string
+        iban:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        currency:
+          type: string
+
+    SavingsGoal:
+      type: object
+      required: [id, userId, name, targetAmount, currentAmount, currency, status, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+        targetAmount:
+          type: number
+        currentAmount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [active, completed, paused]
+        deadline:
+          type: ["string", "null"]
+        iconEmoji:
+          type: ["string", "null"]
+        color:
+          type: ["string", "null"]
+        autoContribute:
+          type: boolean
+        autoAmount:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    SavingsGoalInput:
+      type: object
+      required: [name, targetAmount, currency]
+      properties:
+        name:
+          type: string
+        targetAmount:
+          type: number
+        currency:
+          type: string
+        deadline:
+          type: string
+        iconEmoji:
+          type: string
+        color:
+          type: string
+        autoContribute:
+          type: boolean
+        autoAmount:
+          type: number
+
+    SavingsGoalUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        currentAmount:
+          type: number
+        targetAmount:
+          type: number
+        status:
+          type: string
+          enum: [active, completed, paused]
+        deadline:
+          type: string
+        autoContribute:
+          type: boolean
+        autoAmount:
+          type: number
+
+    Loan:
+      type: object
+      required: [id, userId, principalAmount, currency, status, interestRate, termMonths, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        principalAmount:
+          type: number
+        outstandingBalance:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, active, repaid, rejected, defaulted]
+        interestRate:
+          type: number
+        termMonths:
+          type: integer
+        monthlyPayment:
+          type: ["number", "null"]
+        purpose:
+          type: ["string", "null"]
+        nextPaymentDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    LoanInput:
+      type: object
+      required: [principalAmount, currency, termMonths, purpose]
+      properties:
+        principalAmount:
+          type: number
+        currency:
+          type: string
+        termMonths:
+          type: integer
+        purpose:
+          type: string
+
+    Notification:
+      type: object
+      required: [id, userId, title, message, type, isRead, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [transaction, security, promotion, system, alert]
+        isRead:
+          type: boolean
+        actionUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    SupportTicket:
+      type: object
+      required: [id, userId, subject, description, status, priority, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+        category:
+          type: ["string", "null"]
+        assignedTo:
+          type: ["string", "null"]
+        resolution:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    SupportTicketInput:
+      type: object
+      required: [subject, description, priority]
+      properties:
+        subject:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+        category:
+          type: string
+
+    SupportTicketUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        priority:
+          type: string
+          enum: [low, medium, high, urgent]
+        assignedTo:
+          type: string
+        resolution:
+          type: string
+
+    AdminStats:
+      type: object
+      required: [totalUsers, totalAccounts, totalTransactionVolume, activeLoans, openTickets, flaggedTransactions]
+      properties:
+        totalUsers:
+          type: integer
+        totalAccounts:
+          type: integer
+        totalTransactionVolume:
+          type: number
+        activeLoans:
+          type: integer
+        openTickets:
+          type: integer
+        flaggedTransactions:
+          type: integer
+        monthlySignups:
+          type: integer
+        verifiedUsers:
+          type: integer
+
+    VerifyUserInput:
+      type: object
+      required: [kycStatus]
+      properties:
+        kycStatus:
+          type: string
+          enum: [pending, verified, rejected]
+        isActive:
+          type: boolean
