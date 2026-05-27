@@ -33,7 +33,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
-type CardData = NonNullable<ReturnType<typeof useListCards>["data"]>[number];
+import type { Card as CardData } from "@workspace/api-client-react";
 
 export function CardsPage() {
   const { data: cards, isLoading } = useListCards();
@@ -367,7 +367,7 @@ function VirtualCard({
             </div>
             <div className="space-y-2">
               <Label>Period</Label>
-              <Select value={limitPeriod} onValueChange={setLimitPeriod}>
+              <Select value={limitPeriod} onValueChange={(v) => setLimitPeriod(v as "daily" | "weekly" | "monthly")}>
                 <SelectTrigger className="bg-background border-border/50">
                   <SelectValue />
                 </SelectTrigger>

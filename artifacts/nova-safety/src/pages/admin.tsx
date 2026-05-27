@@ -37,7 +37,7 @@ export function AdminPage() {
 
   const handleVerify = (userId: string, status: "verified" | "rejected") => {
     verifyUser.mutate(
-      { data: { userId, kycStatus: status } },
+      { id: userId, data: { kycStatus: status } },
       {
         onSuccess: () => {
           toast({ title: "User Updated", description: `User KYC status marked as ${status}.` });
