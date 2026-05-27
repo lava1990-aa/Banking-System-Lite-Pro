@@ -1,0 +1,4 @@
+- [Orval codegen naming collision](orval-naming-collision.md) — Orval auto-names response types from operationId; manual schema names must not match the generated convention.
+- [Express trust proxy + rate-limit](express-trust-proxy.md) — Replit proxies X-Forwarded-For; must set `app.set("trust proxy", 1)` or express-rate-limit throws a ValidationError on every request.
+- [Drizzle db.transaction() pattern](drizzle-atomic-transactions.md) — Use `db.transaction(async (trx) => { ... })` for all multi-step financial operations; throw errors with a `.status` property for clean HTTP error propagation.
+- [Audit log fire-and-forget](audit-log-pattern.md) — Audit writes must be `void writeAuditLog(...)` (fire-and-forget) and swallow all errors internally; they must never block or break the main request flow.

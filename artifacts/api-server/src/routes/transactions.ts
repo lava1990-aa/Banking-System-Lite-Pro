@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, transactionsTable, bankAccountsTable } from "@workspace/db";
-import { eq, and, desc } from "drizzle-orm";
+import { db, transactionsTable, bankAccountsTable, notificationsTable } from "@workspace/db";
+import { eq, and, desc, gte, count } from "drizzle-orm";
 import { requireAuth } from "../middlewares/requireAuth";
 import {
   CreateTransactionBody,
@@ -9,8 +9,13 @@ import {
   UpdateTransactionStatusParams,
   UpdateTransactionStatusBody,
 } from "@workspace/api-zod";
+import { writeAuditLog } from "../lib/auditLog";
 
 const router: IRouter = Router();
+
+const LARGE_AMOUNT_THRESHOLD = 5000;
+const VELOCITY_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
+const VELOCITY_MAX_TXN = 3;
 
 function mapTx(t: typeof transactionsTable.$inferSelect) {
   return {
@@ -59,8 +64,6 @@ router.post("/transactions", requireAuth, async (req, res): Promise<void> => {
 
   try {
     // ── Atomic transfer ──────────────────────────────────────────────────────
-    // All reads, balance checks, writes, and the transaction record are done
-    // inside a single DB transaction so no partial state can be committed.
     const tx = await db.transaction(async (trx) => {
       // 1. Lock and verify the source account belongs to this user
       const [fromAccount] = await trx.select()
@@ -73,7 +76,6 @@ router.post("/transactions", requireAuth, async (req, res): Promise<void> => {
       if (!fromAccount) {
         throw Object.assign(new Error("Source account not found"), { status: 404 });
       }
-
       if (fromAccount.status !== "active") {
         throw Object.assign(new Error("Source account is not active"), { status: 400 });
       }
@@ -92,7 +94,7 @@ router.post("/transactions", requireAuth, async (req, res): Promise<void> => {
         })
         .where(eq(bankAccountsTable.id, parsed.data.fromAccountId));
 
-      // 3. Credit destination account if internal (toAccountId is one of ours)
+      // 3. Credit destination account if internal
       if (parsed.data.toAccountId) {
         const [toAccount] = await trx.select()
           .from(bankAccountsTable)
@@ -127,6 +129,69 @@ router.post("/transactions", requireAuth, async (req, res): Promise<void> => {
       }).returning();
 
       return newTx;
+    });
+
+    // ── Fraud detection (fire-and-forget, never blocks the response) ─────────
+    void (async () => {
+      try {
+        const fraudAlerts: Array<{ title: string; message: string; action: "transaction.flagged_velocity" | "transaction.flagged_large_amount" }> = [];
+
+        // Velocity check — more than N transactions in last 5 min
+        const windowStart = new Date(Date.now() - VELOCITY_WINDOW_MS);
+        const [{ txCount }] = await db.select({ txCount: count() })
+          .from(transactionsTable)
+          .where(and(
+            eq(transactionsTable.userId, req.dbUserId!),
+            gte(transactionsTable.createdAt, windowStart),
+          ));
+
+        if (Number(txCount) > VELOCITY_MAX_TXN) {
+          fraudAlerts.push({
+            title: "Unusual Activity Detected",
+            message: `${txCount} transactions have been initiated in the last 5 minutes. If this wasn't you, contact support immediately.`,
+            action: "transaction.flagged_velocity",
+          });
+        }
+
+        // Large-amount alert
+        if (parsed.data.amount >= LARGE_AMOUNT_THRESHOLD) {
+          fraudAlerts.push({
+            title: "Large Transfer Alert",
+            message: `A transfer of ${parsed.data.currency} ${parsed.data.amount.toLocaleString()} was sent (ref: ${reference}). If you did not authorize this, contact support.`,
+            action: "transaction.flagged_large_amount",
+          });
+        }
+
+        for (const alert of fraudAlerts) {
+          await db.insert(notificationsTable).values({
+            userId: req.dbUserId!,
+            title: alert.title,
+            message: alert.message,
+            type: "alert",
+            isRead: false,
+          });
+          void writeAuditLog({
+            userId: req.dbUserId!,
+            action: alert.action,
+            resource: "transaction",
+            resourceId: tx.id,
+            metadata: { amount: parsed.data.amount, reference, txCount: Number(txCount) },
+            req,
+          });
+        }
+      } catch {
+        // Fraud detection must never break the response
+      }
+    })();
+
+    // ── Audit log for every successful transaction ───────────────────────────
+    void writeAuditLog({
+      userId: req.dbUserId!,
+      action: "transaction.created",
+      resource: "transaction",
+      resourceId: tx.id,
+      metadata: { amount: parsed.data.amount, currency: parsed.data.currency, reference },
+      req,
     });
 
     res.status(201).json(mapTx(tx));

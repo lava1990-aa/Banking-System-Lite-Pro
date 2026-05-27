@@ -539,6 +539,30 @@ export interface VerifyUserInput {
   isActive?: boolean;
 }
 
+/**
+ * @nullable
+ */
+export type AuditLogMetadata = { [key: string]: unknown } | null;
+
+export interface AuditLog {
+  id: string;
+  /** @nullable */
+  userId?: string | null;
+  action: string;
+  resource: string;
+  /** @nullable */
+  resourceId?: string | null;
+  /** @nullable */
+  metadata?: AuditLogMetadata;
+  /** @nullable */
+  ipAddress?: string | null;
+  /** @nullable */
+  userAgent?: string | null;
+  createdAt: string;
+}
+
+export type AuditLogList = AuditLog[];
+
 export type ListTransactionsParams = {
 accountId?: string;
 type?: string;
@@ -549,5 +573,14 @@ offset?: number;
 
 export type GetSpendingAnalyticsParams = {
 months?: number;
+};
+
+export type DeleteCard200 = {
+  success?: boolean;
+};
+
+export type ListAuditLogsParams = {
+limit?: number;
+offset?: number;
 };
 

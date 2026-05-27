@@ -11,6 +11,7 @@ import loansRouter from "./loans";
 import notificationsRouter from "./notifications";
 import supportRouter from "./support";
 import adminRouter from "./admin";
+import auditLogsRouter from "./auditLogs";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(loansRouter);
 router.use(notificationsRouter);
 router.use(supportRouter);
 router.use(adminRouter);
+router.use(auditLogsRouter);
 
 export default router;

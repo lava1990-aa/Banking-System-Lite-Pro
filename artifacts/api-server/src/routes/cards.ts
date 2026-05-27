@@ -3,6 +3,7 @@ import { db, cardsTable, bankAccountsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { requireAuth } from "../middlewares/requireAuth";
 import { CreateCardBody, GetCardParams, UpdateCardParams, UpdateCardBody } from "@workspace/api-zod";
+import { writeAuditLog } from "../lib/auditLog";
 
 const router: IRouter = Router();
 
@@ -36,7 +37,6 @@ router.post("/cards", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  // Verify account belongs to user
   const [account] = await db.select().from(bankAccountsTable)
     .where(and(eq(bankAccountsTable.id, parsed.data.accountId), eq(bankAccountsTable.userId, req.dbUserId!)));
 
@@ -60,6 +60,15 @@ router.post("/cards", requireAuth, async (req, res): Promise<void> => {
     cvv,
     color: parsed.data.color ?? "#1E40AF",
   }).returning();
+
+  void writeAuditLog({
+    userId: req.dbUserId!,
+    action: "card.created",
+    resource: "card",
+    resourceId: card.id,
+    metadata: { cardType: card.cardType },
+    req,
+  });
 
   res.status(201).json(mapCard(card));
 });
@@ -110,7 +119,48 @@ router.patch("/cards/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  // Audit log for significant status changes
+  if (body.data.status === "frozen") {
+    void writeAuditLog({ userId: req.dbUserId!, action: "card.frozen", resource: "card", resourceId: card.id, req });
+  } else if (body.data.status === "active") {
+    void writeAuditLog({ userId: req.dbUserId!, action: "card.unfrozen", resource: "card", resourceId: card.id, req });
+  } else if (body.data.spendingLimit !== undefined) {
+    void writeAuditLog({
+      userId: req.dbUserId!,
+      action: "card.spending_limit_set",
+      resource: "card",
+      resourceId: card.id,
+      metadata: { spendingLimit: body.data.spendingLimit, period: body.data.spendingLimitPeriod },
+      req,
+    });
+  }
+
   res.json(mapCard(card));
+});
+
+router.delete("/cards/:id", requireAuth, async (req, res): Promise<void> => {
+  const [card] = await db.select().from(cardsTable)
+    .where(and(eq(cardsTable.id, req.params.id), eq(cardsTable.userId, req.dbUserId!)));
+
+  if (!card) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  await db.update(cardsTable)
+    .set({ status: "cancelled", updatedAt: new Date() })
+    .where(eq(cardsTable.id, req.params.id));
+
+  void writeAuditLog({
+    userId: req.dbUserId!,
+    action: "card.deleted",
+    resource: "card",
+    resourceId: req.params.id,
+    metadata: { cardNumber: card.cardNumber.slice(-4) },
+    req,
+  });
+
+  res.json({ success: true });
 });
 
 export default router;

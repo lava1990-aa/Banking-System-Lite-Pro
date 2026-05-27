@@ -355,6 +355,40 @@ export const UpdateCardResponse = zod.object({
 
 
 /**
+ * @summary Delete (terminate) a card
+ */
+export const DeleteCardParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeleteCardResponse = zod.object({
+  "success": zod.boolean().optional()
+})
+
+
+/**
+ * @summary List audit logs (admin only)
+ */
+export const ListAuditLogsQueryParams = zod.object({
+  "limit": zod.coerce.number().optional(),
+  "offset": zod.coerce.number().optional()
+})
+
+export const ListAuditLogsResponseItem = zod.object({
+  "id": zod.string(),
+  "userId": zod.string().nullish(),
+  "action": zod.string(),
+  "resource": zod.string(),
+  "resourceId": zod.string().nullish(),
+  "metadata": zod.record(zod.string(), zod.unknown()).nullish(),
+  "ipAddress": zod.string().nullish(),
+  "userAgent": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListAuditLogsResponse = zod.array(ListAuditLogsResponseItem)
+
+
+/**
  * @summary List saved beneficiaries
  */
 export const ListBeneficiariesResponseItem = zod.object({

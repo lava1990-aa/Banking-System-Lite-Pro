@@ -15,6 +15,9 @@ import {
 
 const app: Express = express();
 
+// Replit routes all traffic through a reverse proxy — trust the first hop
+app.set("trust proxy", 1);
+
 // Security headers
 app.use(
   helmet({
