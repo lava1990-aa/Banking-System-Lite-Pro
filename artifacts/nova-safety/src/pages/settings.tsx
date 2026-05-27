@@ -139,11 +139,11 @@ export function SettingsPage() {
                     </div>
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <FormItem>
-                        <FormLabel>Email Address</FormLabel>
+                      <div className="space-y-2">
+                        <Label>Email Address</Label>
                         <Input value={user?.email || ""} disabled className="bg-muted/50 border-border/50 text-muted-foreground" />
                         <p className="text-xs text-muted-foreground mt-1">Managed via Clerk Auth</p>
-                      </FormItem>
+                      </div>
                       <FormField
                         control={form.control}
                         name="phone"
