@@ -1,0 +1,336 @@
+You are a senior fintech backend engineer.
+
+Study the existing monorepo banking application and COMPLETE the missing production-grade banking infrastructure without breaking the current architecture.
+
+The app already includes:
+
+- React + Vite frontend
+- Express TypeScript backend
+- Drizzle ORM
+- Clerk authentication
+- Accounts system
+- Transactions system
+- Cards system
+- Savings
+- Loans
+- Notifications
+- Internal transfer engine
+- Demo virtual card generation
+
+The current backend supports INTERNAL transfers only.
+
+Your task is to implement REAL funding infrastructure, webhook handling, virtual account support, and production-grade fintech security.
+
+IMPORTANT:
+Do NOT rebuild the app.
+Extend the existing architecture cleanly.
+
+========================================
+PRIMARY OBJECTIVES
+========================================
+
+Implement:
+
+1. External account funding
+2. Webhook verification system
+3. Virtual bank accounts
+4. Deposit processing
+5. Real payment integrations
+6. OTP security
+7. Fraud detection basics
+8. Audit logging
+9. Realtime notifications
+10. Production security middleware
+
+========================================
+PHASE 1 — PAYMENT FUNDING SYSTEM
+========================================
+
+Create backend routes:
+
+POST /payments/initialize
+POST /payments/verify
+POST /deposits/create
+POST /webhooks/paystack
+POST /webhooks/flutterwave
+
+Implement:
+
+- payment initialization
+- transaction reference generation
+- payment verification
+- balance crediting
+- transaction recording
+- duplicate webhook prevention
+- idempotency handling
+
+Use transaction-safe database logic:
+
+```ts
+db.transaction(async (trx) => {})
+
+Requirements:
+
+credit balance after successful verification
+create transaction history
+rollback on failure
+verify webhook signatures
+prevent double-crediting
+========================================
+PHASE 2 — VIRTUAL ACCOUNT SYSTEM
+
+Integrate:
+
+Flutterwave Virtual Accounts
+OR
+Paystack Dedicated Accounts
+
+Add support for:
+
+real NGN account numbers
+bank transfer funding
+account provisioning
+automatic deposit reconciliation
+
+Update database schema:
+
+accounts table should include:
+
+providerAccountId
+bankName
+virtualAccountNumber
+virtualAccountBank
+fundingProvider
+
+When a user signs up:
+
+create internal account
+provision virtual account
+save provider details
+return real account details
+========================================
+PHASE 3 — CARD INFRASTRUCTURE
+
+Upgrade current demo card system.
+
+Current implementation uses fake generated card numbers.
+
+Replace with provider-ready architecture.
+
+Implement:
+
+POST /cards/create
+POST /cards/freeze
+POST /cards/unfreeze
+POST /cards/delete
+GET /cards/:id/transactions
+
+Prepare architecture for:
+
+Flutterwave Cards API
+Stripe Issuing
+Marqeta
+
+Database schema additions:
+
+cards table:
+
+providerCardId
+last4
+brand
+expiryMonth
+expiryYear
+currency
+status
+spendingLimit
+isVirtual
+
+NEVER store:
+
+full PAN
+full CVV
+
+unless PCI compliant.
+
+========================================
+PHASE 4 — OTP & SECURITY
+
+Implement:
+
+email OTP
+transfer OTP verification
+sensitive action confirmation
+card reveal protection
+
+Routes:
+
+POST /otp/send
+POST /otp/verify
+
+Use:
+
+Resend
+OR
+Nodemailer
+
+Add middleware:
+
+helmet
+express-rate-limit
+request logging
+suspicious activity detection
+========================================
+PHASE 5 — FRAUD DETECTION
+
+Implement basic fraud prevention:
+
+velocity checks
+large transfer alerts
+multiple failed transfer detection
+IP logging
+device tracking
+
+Create fraud_logs table.
+
+Automatically flag:
+
+abnormal transfers
+rapid withdrawals
+suspicious funding
+========================================
+PHASE 6 — AUDIT LOGGING
+
+Create audit_logs table.
+
+Track:
+
+login events
+balance changes
+transfer actions
+admin actions
+card operations
+KYC changes
+
+Every sensitive operation should create audit entries.
+
+========================================
+PHASE 7 — REALTIME SYSTEM
+
+Implement realtime infrastructure using:
+
+Socket.IO
+OR
+Supabase Realtime
+
+Realtime events:
+
+balance updates
+incoming transfers
+notifications
+card transactions
+transfer status
+
+Frontend should auto-refresh balances.
+
+========================================
+PHASE 8 — NOTIFICATIONS
+
+Implement:
+
+email notifications
+transfer alerts
+card alerts
+login alerts
+funding alerts
+
+Create notifications queue system.
+
+Recommended:
+
+BullMQ
+Redis
+========================================
+PHASE 9 — DATABASE & MIGRATIONS
+
+Use Drizzle ORM properly.
+
+Generate:
+
+migrations
+schema updates
+relations
+indexes
+
+Add tables:
+
+deposits
+webhooks
+otp_codes
+fraud_logs
+audit_logs
+device_sessions
+
+Ensure all financial operations are transactional.
+
+========================================
+PHASE 10 — PRODUCTION HARDENING
+
+Add:
+
+Docker support
+environment validation
+centralized error handling
+request tracing
+structured logging
+Sentry integration
+
+Environment variables:
+
+DATABASE_URL=
+CLERK_SECRET_KEY=
+VITE_CLERK_PUBLISHABLE_KEY=
+PAYSTACK_SECRET_KEY=
+PAYSTACK_WEBHOOK_SECRET=
+FLUTTERWAVE_SECRET_KEY=
+RESEND_API_KEY=
+REDIS_URL=
+SOCKET_URL=
+
+========================================
+IMPORTANT ENGINEERING RULES
+Maintain existing monorepo structure
+Preserve current frontend UI
+Use TypeScript everywhere
+Use modular architecture
+Use reusable services
+Use proper validation with Zod
+Use secure financial transaction handling
+Avoid duplicated business logic
+Keep all APIs RESTful
+Follow fintech-grade backend practices
+========================================
+EXPECTED FINAL RESULT
+
+The final platform should behave like:
+
+Kuda
+Revolut
+Chime
+Monzo
+OPay
+
+Supporting:
+
+✔ Internal transfers
+✔ External deposits
+✔ Real bank transfers
+✔ Virtual bank accounts
+✔ Virtual cards
+✔ OTP security
+✔ Fraud detection
+✔ Realtime balances
+✔ Webhook processing
+✔ Production-grade financial infrastructure
+
+Analyze the existing codebase carefully before implementing.
+Extend existing systems instead of rebuilding them.
