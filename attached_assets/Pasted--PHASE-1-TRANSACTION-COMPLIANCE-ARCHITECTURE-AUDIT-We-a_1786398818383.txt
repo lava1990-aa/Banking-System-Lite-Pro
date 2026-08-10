@@ -1,0 +1,467 @@
+# PHASE 1 — TRANSACTION + COMPLIANCE ARCHITECTURE AUDIT
+
+We are continuing development of the existing application in Replit.
+
+The frontend codebase is based on this public repository:
+
+https://github.com/lava1990-aa/Banking-System-Lite-Pro.git
+
+The repository is the EXISTING APPLICATION FRONTEND/codebase.
+
+Do NOT rebuild the application.
+
+Do NOT replace the frontend.
+
+Do NOT migrate frameworks.
+
+Do NOT delete existing functionality.
+
+Do NOT implement new features yet.
+
+This phase is READ-ONLY analysis.
+
+---
+
+## COMPLIANCE BASELINE
+
+Use the following as the compliance architecture baseline for this project.
+
+The application must support regulatory readiness without claiming that it is legally or regulatorily compliant.
+
+The architecture must support:
+
+* KYC/KYB status and verification history
+* verification providers/references
+* risk classification
+* AML/CFT/CPF monitoring
+* configurable administrator-controlled compliance thresholds
+* separate fraud/risk events
+* immutable financial transactions
+* POS/terminal traceability where applicable
+* reconciliation records
+* linked reconciliation adjustments
+* refunds and reversals as separate records
+* dispute tracking
+* tamper-resistant audit logging
+* privacy-by-design
+* least-privilege access
+* secure secrets handling
+* retention controls
+* tokenized third-party payment integrations
+* auditable compliance configuration
+* compliance gap reporting
+
+Do NOT claim:
+
+* CBN compliance
+* PCI DSS compliance
+* AML compliance certification
+* NDPA compliance
+* regulatory approval
+
+unless independently verified and formally established.
+
+---
+
+# STEP 1 — FULL CODEBASE INVENTORY
+
+Inspect the entire existing project.
+
+Identify:
+
+### Frontend
+
+* framework
+* routing
+* authentication UI
+* dashboard
+* accounts
+* transactions
+* transfers
+* payments
+* POS functionality
+* users
+* merchants
+* terminals
+* reports
+* admin pages
+* settings
+* notifications
+* forms
+* tables
+* API clients
+* state management
+
+### Backend
+
+Determine whether the project already contains:
+
+* Express
+* Node.js
+* API routes
+* services
+* controllers
+* middleware
+* authentication
+* authorization
+* database access
+
+### Database
+
+Identify:
+
+* PostgreSQL
+* schema
+* ORM
+* migrations
+* tables
+* relationships
+* indexes
+* constraints
+* transaction handling
+
+### Configuration
+
+Identify:
+
+* environment variables
+* secrets
+* external APIs
+* payment providers
+* authentication providers
+* storage providers
+
+Never print actual secret values in the audit.
+
+---
+
+# STEP 2 — TRANSACTION ARCHITECTURE
+
+Find every file related to:
+
+* transaction
+* transfer
+* payment
+* account
+* balance
+* ledger
+* refund
+* reversal
+* dispute
+* settlement
+* reconciliation
+* receipt
+
+Determine whether financial transactions are:
+
+1. mocked
+2. stored only in frontend state
+3. stored in a database
+4. processed by backend APIs
+5. partially implemented
+
+Document the complete current transaction flow:
+
+USER ACTION
+→ FRONTEND
+→ API
+→ SERVICE
+→ DATABASE
+→ RESPONSE
+→ UI
+
+---
+
+# STEP 3 — TRANSACTION DATA MODEL
+
+Identify the existing transaction schema.
+
+Document whether it contains:
+
+* transaction ID
+* transaction reference
+* account
+* user
+* merchant
+* terminal
+* cashier/operator
+* transaction type
+* amount
+* currency
+* status
+* balance before
+* balance after
+* payment method
+* description
+* timestamp
+* createdAt
+* updatedAt
+
+Identify missing fields.
+
+Do NOT change the schema yet.
+
+---
+
+# STEP 4 — IMMUTABILITY ANALYSIS
+
+Determine whether completed financial transactions can currently be:
+
+* edited
+* deleted
+* overwritten
+* recreated
+* reversed
+
+Identify every API or database operation capable of modifying financial records.
+
+Recommend how completed transactions should become immutable.
+
+Do not implement the change yet.
+
+---
+
+# STEP 5 — DOUBLE-SPEND / ATOMICITY ANALYSIS
+
+Determine how the current application updates balances.
+
+Check for:
+
+* database transactions
+* row locking
+* race conditions
+* concurrent requests
+* duplicate requests
+* retries
+* idempotency
+* negative balance protection
+
+Determine whether a transfer can partially succeed.
+
+Example:
+
+Source account debited
+BUT
+destination account fails
+
+This must not be possible in the final architecture.
+
+---
+
+# STEP 6 — COMPLIANCE GAP ANALYSIS
+
+Compare the existing application against the compliance baseline.
+
+Create a table:
+
+| Control | Current State | Evidence/File | Gap | Recommended Solution |
+| ------- | ------------- | ------------- | --- | -------------------- |
+
+Evaluate:
+
+### KYC/KYB
+
+* verification status
+* provider
+* reference
+* verification history
+* risk classification
+
+### AML/CFT/CPF
+
+* monitoring
+* thresholds
+* alerts
+* risk scoring
+* investigation records
+
+### Fraud
+
+* fraud events
+* velocity checks
+* suspicious activity
+* device/session risk
+
+### POS/Terminal
+
+* merchant ID
+* terminal ID
+* operator
+* timestamp
+* traceability
+
+### Reconciliation
+
+* settlement
+* processor reconciliation
+* adjustment records
+* audit trail
+
+### Refunds/Reversals
+
+* separate records
+* original transaction linkage
+* reason
+* authorization
+
+### Disputes
+
+* case ID
+* transaction linkage
+* status
+* resolution
+* audit trail
+
+### Audit
+
+* actor
+* action
+* resource
+* timestamp
+* before/after state
+* IP/device metadata where appropriate
+
+### Privacy
+
+* data minimization
+* access control
+* retention
+* encryption
+* secrets
+
+### Payment integration
+
+* tokenization
+* third-party processor
+* no raw card data
+* no CVV/PIN storage
+
+### Compliance configuration
+
+* configurable rules
+* effective dates
+* audit history
+* administrator authorization
+
+---
+
+# STEP 7 — SECURITY REVIEW
+
+Look specifically for:
+
+* authentication bypass
+* authorization bypass
+* IDOR
+* insecure direct object references
+* client-controlled balances
+* client-controlled transaction status
+* exposed secrets
+* plaintext passwords
+* sensitive information in logs
+* unsafe API endpoints
+* missing validation
+* missing rate limits
+* SQL injection risk
+* insecure CORS
+* missing CSRF protection where relevant
+
+Do not expose secrets while reporting findings.
+
+Classify each issue:
+
+CRITICAL
+HIGH
+MEDIUM
+LOW
+
+---
+
+# STEP 8 — ARCHITECTURE RECOMMENDATION
+
+Based on the existing codebase, recommend the smallest safe architecture needed.
+
+Do not introduce Java/Spring Boot unless the existing architecture or business requirement specifically requires it.
+
+Prefer extending the existing stack.
+
+Separate the following concepts:
+
+FINANCIAL RECORDS
+→ immutable transactions/ledger
+
+OPERATIONS
+→ refunds/reversals/reconciliation/disputes
+
+RISK
+→ fraud/AML/compliance events
+
+IDENTITY
+→ KYC/KYB
+
+AUDIT
+→ administrative/security activity
+
+CONFIGURATION
+→ compliance rules and thresholds
+
+---
+
+# STEP 9 — DO NOT IMPLEMENT YET
+
+This is an audit only.
+
+Do NOT:
+
+* modify database tables
+* delete files
+* rewrite frontend
+* change authentication
+* add migrations
+* change transaction logic
+* deploy new infrastructure
+
+Only inspect and report.
+
+---
+
+# FINAL OUTPUT
+
+Return a structured report with:
+
+## 1. Current Architecture
+
+## 2. Existing Transaction Flow
+
+## 3. Existing Database Model
+
+## 4. Existing Transaction APIs
+
+## 5. Existing Security Controls
+
+## 6. Compliance Controls Already Present
+
+## 7. Compliance Gaps
+
+## 8. Critical Security Findings
+
+## 9. Recommended Transaction Architecture
+
+## 10. Files That Need Changes
+
+## 11. Files That Need Creation
+
+## 12. Recommended Implementation Order
+
+## 13. Compliance Gap Report
+
+The report must clearly distinguish:
+
+IMPLEMENTED
+PARTIALLY IMPLEMENTED
+MISSING
+REQUIRES EXTERNAL PROVIDER
+REQUIRES LEGAL/COMPLIANCE REVIEW
+
+Do not claim regulatory compliance.
+
+Stop after producing this audit report.
