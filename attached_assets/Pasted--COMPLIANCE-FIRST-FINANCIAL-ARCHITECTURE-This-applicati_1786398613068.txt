@@ -1,0 +1,194 @@
+## COMPLIANCE-FIRST FINANCIAL ARCHITECTURE
+
+This application must be designed with compliance and regulatory readiness in mind.
+
+Do NOT claim that the application is legally or regulatorily compliant merely because these features are implemented.
+
+The architecture must support applicable Nigerian financial/payment regulations where relevant to the actual business model.
+
+### KYC / KYB
+
+Design the system to support:
+
+* customer identity verification status
+* merchant/business verification status
+* verification timestamps
+* verification provider/reference
+* risk classification
+* verification audit trail
+
+Do not store unnecessary identity information.
+
+### AML / CFT / CPF
+
+Design transaction infrastructure to support:
+
+* transaction monitoring
+* configurable thresholds
+* transaction velocity monitoring
+* unusual transaction detection
+* risk scoring
+* suspicious transaction alerts
+* investigation/case records
+* compliance audit logs
+
+Do not hard-code regulatory thresholds unless explicitly provided by the applicable regulation.
+
+Make thresholds configurable by authorized administrators.
+
+### FRAUD CONTROLS
+
+Support detection of:
+
+* repeated failed transactions
+* unusual transaction frequency
+* unusual transaction amounts
+* rapid repeated transactions
+* suspicious account activity
+* suspicious merchant activity
+* abnormal device/session activity
+
+Create fraud/risk events separately from the immutable financial transaction record.
+
+Do not silently modify completed transactions when a fraud event occurs.
+
+### POS / TERMINAL TRACEABILITY
+
+Where applicable, support:
+
+* merchant ID
+* terminal ID
+* terminal status
+* transaction timestamp
+* transaction reference
+* cashier/operator
+* device information
+* location/geo-information where legally and operationally required
+
+Do not collect location data unnecessarily.
+
+Do not fabricate GPS coordinates.
+
+### RECONCILIATION
+
+Build transaction records so the system can support:
+
+* internal ledger reconciliation
+* payment processor reconciliation
+* settlement reconciliation
+* failed transaction reconciliation
+* pending transaction reconciliation
+* reversal reconciliation
+
+Every reconciliation adjustment must have:
+
+* reason
+* actor/system
+* timestamp
+* original transaction reference
+* adjustment reference
+* audit record
+
+### REFUNDS / REVERSALS / DISPUTES
+
+Completed transactions must be immutable.
+
+Refunds, reversals and adjustments must create separate linked records.
+
+Support:
+
+* original transaction reference
+* reversal/refund reference
+* reason
+* amount
+* status
+* authorized actor
+* timestamp
+
+Never delete a completed financial transaction to correct an error.
+
+### AUDIT LOGGING
+
+Create tamper-resistant audit records for sensitive operations including:
+
+* login/security events
+* account changes
+* transaction creation
+* transaction reversal
+* refund
+* administrative changes
+* permission changes
+* KYC/KYB changes
+* fraud alerts
+* compliance actions
+
+Record:
+
+* actor
+* action
+* resource
+* timestamp
+* IP/device metadata where appropriate
+* before/after state where appropriate
+
+Do not log passwords, CVVs, authentication secrets, or payment credentials.
+
+### DATA PROTECTION
+
+Apply privacy-by-design principles.
+
+Only collect data required for the application's legitimate purpose.
+
+Protect sensitive information using:
+
+* encryption in transit
+* encryption at rest where appropriate
+* access controls
+* least privilege
+* secure secrets management
+* retention policies
+* controlled administrative access
+
+Do not expose sensitive customer information through API responses unnecessarily.
+
+### PAYMENT PROVIDERS
+
+If card/mobile-money/bank payments are introduced, do not implement or store raw card credentials, CVV, PINs or other sensitive payment authentication data in this application.
+
+Use an appropriately licensed/accredited payment processor or provider and use its secure/tokenized integration.
+
+Keep the application's role clearly separated from the regulated payment infrastructure.
+
+### COMPLIANCE CONFIGURATION
+
+Do not hard-code regulatory limits, fees, reporting thresholds or compliance rules.
+
+Create configurable compliance settings with:
+
+* rule name
+* rule type
+* threshold
+* currency
+* effective date
+* expiry date
+* enabled/disabled state
+* authorized administrator
+* audit history
+
+Any regulatory rule change must be auditable.
+
+### IMPORTANT
+
+Implement technical controls that support regulatory readiness.
+
+Do NOT state that the system is CBN compliant, AML compliant, PCI DSS compliant, NDPA compliant, or otherwise legally certified unless the necessary legal, regulatory, security and independent compliance assessments have actually been completed.
+
+At the end of implementation, produce a COMPLIANCE GAP REPORT identifying:
+
+1. Controls implemented
+2. Controls partially implemented
+3. Controls requiring external providers
+4. Controls requiring legal/compliance review
+5. Applicable regulatory assumptions
+6. Remaining production risks
+7. Recommended independent security/compliance assessments
